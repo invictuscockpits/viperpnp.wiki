@@ -1,6 +1,6 @@
 # Vision and Calibration
 
-Stock OpenPnP's vision runs mostly out of sight. ViperPNP's rule is that every vision operation shows you what it saw: bottom-vision alignment, the fiducial locator (including failed detections), calibration diagnostics, and nozzle-tip calibration all publish their processed working images, masks and detections included, into the UI. The images flash over the sidebar camera panes as they happen and stay on the Vision tab with their captions.
+OpenPnP already flashes each vision result in its camera view for about a second. ViperPNP builds that into a rule: every vision operation shows you what it saw and keeps it around. Bottom-vision alignment, the fiducial locator (including failed detections), calibration diagnostics, and nozzle-tip calibration all publish their processed working images, masks and detections included. The images flash over the sidebar camera panes as they happen, and stay on the Vision tab with captions carrying the part and the measured offsets, so you can study a detection after the fact instead of catching it live.
 
 ![The Vision tab](images/vision.png)
 
@@ -30,9 +30,9 @@ The Vision tab lists every vision pipeline with its type and stage count. Editin
 
 The Nozzles and Tips card holds the machine-side calibration workflow:
 
-- **Vacuum calibration from live reads.** Read the sensor bare, read it with a part on, read it with the part off, and apply the measured window to the loaded tip. Part-on and part-off checks support absolute and difference methods with per-tip thresholds, checked after pick, at align, before place, and after place.
+- **Vacuum calibration from live reads.** OpenPnP's part-on and part-off checks (absolute and difference methods, per-tip thresholds, checked after pick, at align, before place, and after place) are all here; what ViperPNP adds is the calibration flow: read the sensor bare, read it with a part on, read it with the part off, and apply the measured window to the loaded tip in one click.
 - **Head offsets by touch-off.** Capture nozzle-to-camera offsets by touching each nozzle off on the calibration fiducials, with a guided order that also sets the reference Z and the 3D units-per-pixel.
-- **Runout calibration** with configurable trigger, circle divisions, and allowed misdetects.
+- **Runout calibration**, OpenPnP's own, with its trigger, circle divisions, and allowed-misdetects settings surfaced on the card.
 - **Calibration never blocks homing.** Recalibrate-on-home triggers are suspended during the home itself and run afterwards. If calibration fails, you get a warning, not a machine that refuses to home.
 - An optional **fiducial drift check after homing** re-locates the primary fiducial and reports drift and estimated plate rotation, tolerance 0.1 mm, report-only.
 

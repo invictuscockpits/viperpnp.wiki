@@ -30,13 +30,13 @@ Jobs live in a library with create, rename, delete, and a picker; the active job
 
 ## Running
 
-**Run**, **Step**, and **Stop**, with one important checkbox: **Keep going**. Checked, a failed placement defers: the feed retries per the feeder's reliability settings, and if the placement still cannot complete it is skipped and the job continues. Unchecked, failures stop the job and alert. Error handling can also be set per placement.
+**Run**, **Step**, and **Stop**, with one important checkbox: **Keep going**. The Alert and Defer semantics underneath are OpenPnP's; the checkbox makes the choice per run instead of buried per placement. Checked, a failed placement defers: the feed retries per the feeder's reliability settings, and if the placement still cannot complete it is skipped and the job continues. Unchecked, failures stop the job and alert. Error handling can still be overridden per placement, including in batch.
 
 At the end of the run, the skip report lists every skipped placement with its actual reason: the real exception text, "never attempted, job ended first", or "not planned, check the part has an enabled feeder and a compatible nozzle tip".
 
 ## Placed status that persists
 
-Every placement's placed flag is saved to the job file after every step of the run, including on errors. Stop a job halfway, close the app, come back tomorrow: the run resumes exactly where it stopped and never places a part twice. The Placed column shows the state per placement, and **Reset placed** clears a board's flags when you want a full re-run.
+OpenPnP tracks a placed flag per placement; the catch is when it reaches disk. Stock only writes it if something else happens to dirty the job, so a crash or restart mid-run can forget what was already placed. ViperPNP saves the flag to the job file after every step of the run, including on errors. Stop a job halfway, close the app, come back tomorrow: the run resumes exactly where it stopped and never places a part twice. The Placed column shows the state per placement, and **Reset placed** clears a board's flags when you want a full re-run.
 
 The Status column rolls up readiness per placement: Ready, Placed, Disabled, No part, No feeder, or No height, so a job's problems are visible before you press Run.
 
