@@ -42,4 +42,20 @@ The Status column rolls up readiness per placement: Ready, Placed, Disabled, No 
 
 ## Parts and Packages
 
-The Parts and Packages tabs manage the shared libraries with the same warning-first approach: an issues button surfaces parts missing a height and packages without an approved nozzle tip, and a resolve wizard walks through fixing them. Parts can be merged (with remembered aliases), and packages carry a body size that both drives the body-pad mask fill and documents the part.
+The Parts and Packages tabs manage the shared libraries with the same warning-first approach: an issues button surfaces parts missing a height and packages without an approved nozzle tip, and a resolve wizard walks through fixing them. Packages carry a body size that both drives the body-pad mask fill and documents the part.
+
+## Merging duplicate parts
+
+Every CAD tool names parts differently, so a few imports in, the library fills with duplicates: the same physical reel listed under two names. Here a search for one value finds `R0805-1K` and `R0805-1k .1%`, both the same package and height, and only one of them has the feeder:
+
+![The part editor with the merge block](images/part-edit.png)
+
+Open the duplicate's editor and use **Merge into another part**. Pick the survivor from the dropdown and the merge does three things at once:
+
+1. Every placement on every board that referenced the duplicate is reassigned to the survivor.
+2. Every feeder loaded with the duplicate is reassigned to the survivor.
+3. The rename is recorded as an alias in `viper-part-aliases.json` in the configuration folder, and the duplicate is deleted.
+
+The alias is what makes the fix stick. The next time you import a board that uses the old name, ViperPNP shows a "Known part renames" dialog listing the remaps it recognizes; apply them and the imported placements land on the surviving part instead of resurrecting the duplicate. Nothing is remapped silently, you confirm each time.
+
+Merging is for two entries that are physically the same reel. If the parts really are different (a 1 percent and a 5 percent resistor you stock separately), keep them separate and let the Status column on the Job tab tell you which one is missing a feeder.

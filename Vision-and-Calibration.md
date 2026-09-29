@@ -32,9 +32,27 @@ The Nozzles and Tips card holds the machine-side calibration workflow:
 
 - **Vacuum calibration from live reads.** Read the sensor bare, read it with a part on, read it with the part off, and apply the measured window to the loaded tip. Part-on and part-off checks support absolute and difference methods with per-tip thresholds, checked after pick, at align, before place, and after place.
 - **Head offsets by touch-off.** Capture nozzle-to-camera offsets by touching each nozzle off on the calibration fiducials, with a guided order that also sets the reference Z and the 3D units-per-pixel.
-- **Runout calibration** with configurable trigger, circle divisions, and allowed misdetects. A dedicated **calibration exposure** switches the bottom camera to a separate exposure only while calibrating, so a bright-lit nozzle tip and a dim part pipeline stop fighting over one setting. This applies to mid-job recalibration too.
+- **Runout calibration** with configurable trigger, circle divisions, and allowed misdetects.
 - **Calibration never blocks homing.** Recalibrate-on-home triggers are suspended during the home itself and run afterwards. If calibration fails, you get a warning, not a machine that refuses to home.
 - An optional **fiducial drift check after homing** re-locates the primary fiducial and reports drift and estimated plate rotation, tolerance 0.1 mm, report-only.
+
+## Automatic exposure switching
+
+Runout calibration and part alignment want opposite camera settings. Calibration needs the nozzle tip itself brightly lit so the circle detector can measure it; part alignment wants a dark field where only the part's leads reflect, so the detector locks onto the part instead of the nozzle and holder behind it. One shared exposure setting means one of the two is always compromised, and the usual symptom is a red rectangle that grabs the nozzle or the foam instead of the part.
+
+ViperPNP keeps two settings and switches between them automatically. Part vision owns the bottom camera's normal exposure, tuned on the Cameras card. When runout calibration starts, the camera switches to the dedicated **Runout cal exposure** (a checkbox and value on the Nozzles and Tips card), and the part-vision exposure is restored the moment calibration ends. This covers every calibration path, including automatic recalibration triggered mid-job by a nozzle-tip change.
+
+What each one sees:
+
+**Runout calibration, at its own bright exposure.** The tip is fully lit and the detector's circle sits on it:
+
+![Runout calibration working image at the calibration exposure](images/runout-cal-exposure.jpg)
+
+**Part alignment, at the normal part-vision exposure.** The field goes dark and only the part reads:
+
+![Part alignment working image at the part-vision exposure](images/part-vision-exposure.jpg)
+
+If your alignment rectangles land on the foam or the nozzle instead of the part, this is the first thing to check: set the part-vision exposure low enough that the background disappears, and give calibration its own brighter value instead of splitting the difference.
 
 ## Cameras
 
