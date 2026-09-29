@@ -1,0 +1,46 @@
+# Vision and Calibration
+
+Stock OpenPnP's vision runs mostly out of sight. ViperPNP's rule is that every vision operation shows you what it saw: bottom-vision alignment, the fiducial locator (including failed detections), calibration diagnostics, and nozzle-tip calibration all publish their processed working images, masks and detections included, into the UI. The images flash over the sidebar camera panes as they happen and stay on the Vision tab with their captions.
+
+![The Vision tab](images/vision.png)
+
+## The pick and align test bench
+
+Dialing in a part used to mean running a job and hoping. The bench on the Vision tab runs one part at a time through the exact job sequence:
+
+1. **Pick**: a job-identical feed with the part-off check, the pick, and the part-on check.
+2. **Hold over camera**: parks the part above the bottom camera with no retreat to Safe Z, so you can tune the part's pipeline with the real part in view.
+3. **Align**: runs bottom vision and reports the measured offsets. With "keep over camera" checked, the part stays put so you can adjust and re-run Align.
+4. **Place @ camera**: places the part at the top-camera crosshair at your chosen Z, applying the alignment correction exactly as a job would. Or **Discard** drops it.
+
+Step through parts with the arrows and repeat.
+
+## Pipelines
+
+The Vision tab lists every vision pipeline with its type and stage count. Editing pipelines is still done in stock OpenPnP for now (the configuration is shared, so edits carry over), but the two most common fixes are one click here:
+
+- **Reset bottom vision to footprint-masked** points the default bottom-vision settings at OpenPnP's footprint-masked pipeline. The old default used a fixed rectangle mask and grabbed stray bright blobs (foam, tape edges) instead of the part. The footprint mask sizes itself per part automatically.
+- **Fill empty masks** (Packages tab) gives every pad-less package with a real body size a body-sized pad, so alignment has something to lock onto instead of the holder around it.
+
+**Test fiducial pipeline on current view** runs the fiducial pipeline on whatever the top camera sees right now, without moving, and reports what it found.
+
+## Nozzle and tip calibration
+
+![The Nozzles and Tips card](images/machine-nozzles.png)
+
+The Nozzles and Tips card holds the machine-side calibration workflow:
+
+- **Vacuum calibration from live reads.** Read the sensor bare, read it with a part on, read it with the part off, and apply the measured window to the loaded tip. Part-on and part-off checks support absolute and difference methods with per-tip thresholds, checked after pick, at align, before place, and after place.
+- **Head offsets by touch-off.** Capture nozzle-to-camera offsets by touching each nozzle off on the calibration fiducials, with a guided order that also sets the reference Z and the 3D units-per-pixel.
+- **Runout calibration** with configurable trigger, circle divisions, and allowed misdetects. A dedicated **calibration exposure** switches the bottom camera to a separate exposure only while calibrating, so a bright-lit nozzle tip and a dim part pipeline stop fighting over one setting. This applies to mid-job recalibration too.
+- **Calibration never blocks homing.** Recalibrate-on-home triggers are suspended during the home itself and run afterwards. If calibration fails, you get a warning, not a machine that refuses to home.
+- An optional **fiducial drift check after homing** re-locates the primary fiducial and reports drift and estimated plate rotation, tolerance 0.1 mm, report-only.
+
+## Cameras
+
+![The Cameras card](images/machine-cameras.png)
+
+- **Binding that survives USB roulette.** At startup and on Rebind, cameras bind in ordered passes: a distinct device name matching the camera role wins first (so a top camera that moved ports still binds as top), then the exact saved device ID, then the USB port path, then an unambiguous name match. There is deliberately no guess-anything fallback: a camera that cannot be resolved shows as unbound instead of silently binding wrong.
+- **Swap top/bottom** fixes a crossed pair in one click, and **Re-enumerate USB** does an in-process rescan of cameras plus a reconnect of the machine serial, the in-app equivalent of restarting the backend after an unplug or replug.
+- **Driver image controls** (exposure, brightness, gain, and whatever else the camera driver exposes) as live sliders with auto toggles and reset, per camera.
+- **Bottom camera position teaching** two ways: rough with the top camera, or precise by touching a nozzle onto the bottom camera's optical axis.

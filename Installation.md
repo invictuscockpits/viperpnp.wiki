@@ -13,7 +13,7 @@ Everything else is bundled: ViperPNP ships its own Java runtime and all dependen
 2. Run it. Windows SmartScreen may warn about builds that are not yet signed; choose "More info", then "Run anyway".
 3. Launch ViperPNP from the Start menu.
 
-First launch creates a default configuration. If you are coming from OpenPnP, see [Migrating from OpenPnP](Migrating-from-OpenPnP) to bring your machine setup across.
+First launch creates a default configuration. If you are coming from OpenPnP, see [Migrating from OpenPnP](Migrating-from-OpenPnP) to bring your machine setup across. Then take the tour in [The Interface](The-Interface).
 
 ## Where things live
 
